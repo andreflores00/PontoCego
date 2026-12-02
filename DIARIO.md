@@ -130,3 +130,26 @@
 - As constantes `VELOCIDADE_PATRULHA` e `DISTANCIA_CONTACTO` estão no início de `PatrolDrone.js`, para serem fáceis de mudar.
 
 **Uso de IA:** código gerado com o Claude (Anthropic); testei os dois níveis no browser.
+
+## Sessão 4 (continuação) – 2 de dezembro de 2026
+
+**Objetivo:** fazer com que os drones-guarda reajam quando o jogador é visto.
+
+**Atividades realizadas:**
+- Criei o `Pathfinding.js` com o algoritmo A*. O mapa é dividido numa grelha de 30 x 15 mosaicos, e um mosaico fica bloqueado se tocar numa parede, num obstáculo ou numa porta fechada. O A* procura o caminho mais curto em 4 direções, usando a distância de Manhattan como estimativa.
+- Os drones-guarda passaram a ter quatro estados: patrulha, investigar, procurar e regressar. Quando uma câmara vê o jogador, os drones calculam o caminho até esse sítio e vão lá mais depressa. Ao chegar, rodam à procura durante 2,5 segundos e depois voltam ao percurso de patrulha, outra vez com o A*.
+- Enquanto investigam, aparece um "!" amarelo por cima do drone.
+
+**Problemas:**
+- Correr o A* em todos os frames, enquanto o jogador está a ser visto, era desnecessário.
+
+**Solução:**
+- Os alertas aos drones são enviados no máximo uma vez a cada 600 ms (constante `INTERVALO_ALERTA` na `GameScene`).
+
+**Decisões:**
+- A grelha é refeita sempre que um drone calcula um caminho. Assim, uma porta que o jogador abriu passa a deixar passar os drones. Uma porta fechada impede-os de chegar, o que também faz sentido no jogo.
+- Usei só 4 direções no A* para o código ficar simples de explicar.
+
+**Testes:** testei a função do A* em separado (o caminho existe com as portas abertas e não existe com uma porta fechada) e no browser: o drone do parque foi ao ponto indicado, procurou e voltou à patrulha.
+
+**Uso de IA:** código gerado com o Claude (Anthropic).

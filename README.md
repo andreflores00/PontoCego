@@ -25,6 +25,8 @@ Abrir a pasta no VS Code e usar o **Live Server** em `index.html` (os módulos E
 
 Os drones vermelhos patrulham sozinhos um percurso de pontos (`src/objects/PatrolDrone.js`) e levam uma câmara montada, que usa a mesma deteção por cor das câmaras fixas. Se tocarem no jogador, apanham-no.
 
+Quando uma câmara vê o jogador, os drones vão ao sítio pelo caminho mais curto, calculado com o algoritmo A* numa grelha de mosaicos (`src/systems/Pathfinding.js`). Lá chegados, rodam à procura durante uns segundos e depois voltam à patrulha. As portas fechadas também bloqueiam o caminho.
+
 ## Estrutura
 
 ```
@@ -35,7 +37,7 @@ src/main.js                configuração do Phaser
 src/config.js              constantes (cores, limiares, pontuação)
 src/scenes/                Boot, Preload, Menu, Instruções, Opções, Jogo, HUD, Pausa, Game Over
 src/objects/               Player (drone), SecurityCamera, PatrolDrone, ScannerDoor, Nuvem
-src/systems/               ColorUtils, ColorSegmenter, GestureRecognizer, LevelConfig
+src/systems/               ColorUtils, ColorSegmenter, GestureRecognizer, Pathfinding, LevelConfig
 src/ui/                    Botao, BotaoEcraInteiro, FundoMenu, TouchControls, ScannerPanel
 ```
 

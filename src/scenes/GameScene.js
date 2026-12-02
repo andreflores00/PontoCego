@@ -13,6 +13,9 @@ import GestureRecognizer from '../systems/GestureRecognizer.js';
 import Nuvem, { FATOR_SOMBRA } from '../objects/Nuvem.js';
 import PatrolDrone from '../objects/PatrolDrone.js';
 
+// Intervalo mínimo (ms) entre dois alertas aos drones-guarda (o A* não corre em todos os frames)
+const INTERVALO_ALERTA = 600;
+
 // Formas que as portas podem pedir (uma é sorteada por porta)
 const FORMAS_PORTA = ['triangulo', 'quadrado', 'circulo'];
 
@@ -38,6 +41,7 @@ export default class GameScene extends Phaser.Scene {
         this.detecoesNivel = 0;
         this.invulneravel = 0;      // ms de proteção depois de ser apanhado
         this.terminou = false;
+        this.ultimoAlerta = 0;      // instante do último alerta enviado aos drones
     }
 
     /** Constrói o nível: chão, paredes, portas, ficheiros, núcleo, drone e câmaras. */
@@ -387,6 +391,12 @@ export default class GameScene extends Phaser.Scene {
             cam.aDetetar = ve;
             if (ve) alguemVe = true;
             cam.desenhar();
+        }
+
+        // Se alguma câmara vê o jogador, os drones-guarda vão investigar esse sítio
+        if (alguemVe && !this.painel.aberto && tempo - this.ultimoAlerta > INTERVALO_ALERTA) {
+            this.ultimoAlerta = tempo;
+            for (const d of this.drones) d.alertar(this.player.x, this.player.y);
         }
 
         // A suspeita enche enquanto for visto e baixa quando não é
