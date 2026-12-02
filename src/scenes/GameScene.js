@@ -11,6 +11,7 @@ import ScannerDoor from '../objects/ScannerDoor.js';
 import ScannerPanel from '../ui/ScannerPanel.js';
 import GestureRecognizer from '../systems/GestureRecognizer.js';
 import Nuvem, { FATOR_SOMBRA } from '../objects/Nuvem.js';
+import PatrolDrone from '../objects/PatrolDrone.js';
 
 // Formas que as portas podem pedir (uma é sorteada por porta)
 const FORMAS_PORTA = ['triangulo', 'quadrado', 'circulo'];
@@ -61,6 +62,9 @@ export default class GameScene extends Phaser.Scene {
         // Câmaras (as coordenadas do nível estão em mosaicos)
         this.cameras_ = this.nivel.cameras.map((c) =>
             new SecurityCamera(this, { ...c, x: px(c.x), y: py(c.y) }, this.retangulosParedes));
+
+        // Drones-guarda autónomos (cada um leva uma câmara)
+        this.drones = (this.nivel.drones || []).map((d) => new PatrolDrone(this, d, this.retangulosParedes));
 
         // Gráficos da "bounding box" da segmentação
         this.caixa = this.add.graphics().setDepth(15);
@@ -371,9 +375,13 @@ export default class GameScene extends Phaser.Scene {
         const analise = this.segmentador.analisar(this.player.cor, this.player.x, this.player.y);
         const destaca = analise.deltaE > this.limiar;
 
-        // Cada câmara verifica se o drone está no cone e em linha de vista
+        // Os drones-guarda andam e levam a sua câmara com eles
+        for (const d of this.drones) d.atualizar(tempo, delta);
+
+        // Cada câmara (fixa ou num drone-guarda) verifica se o jogador
+        // está no cone, em linha de vista e se se destaca do fundo
         let alguemVe = false;
-        for (const cam of this.cameras_) {
+        for (const cam of [...this.cameras_, ...this.drones.map((d) => d.camera)]) {
             cam.atualizarAngulo(tempo);
             const ve = cam.veOPonto(this.player.x, this.player.y) && destaca;
             cam.aDetetar = ve;
@@ -391,7 +399,8 @@ export default class GameScene extends Phaser.Scene {
             const visto = alguemVe && !this.painel.aberto;
             this.suspeita += (visto ? delta : -delta * 0.5) / TEMPO_ATE_ALARME;
             this.suspeita = Phaser.Math.Clamp(this.suspeita, 0, 1);
-            if (this.suspeita >= 1) this.serDetetado();
+            // Tocar num drone-guarda também dispara o alarme
+            if (this.suspeita >= 1 || this.drones.some((d) => d.tocaEm(this.player))) this.serDetetado();
         }
 
         this.desenharSegmentacao(alguemVe, analise.deltaE);

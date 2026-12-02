@@ -113,3 +113,20 @@
 **Testes:** testei o nível no browser. Com a cor "Relva" e o drone debaixo de uma nuvem, a visibilidade foi a 100%. Quando a nuvem passou, desceu para 16%.
 
 **Uso de IA:** código gerado com o Claude (Anthropic).
+
+## Sessão 4 – 2 de dezembro de 2026
+
+**Objetivo:** acrescentar os drones autónomos que o professor sugeriu, sem complicar demasiado o jogo.
+
+**Atividades realizadas:**
+- Criei a classe `PatrolDrone`. Cada drone-guarda segue uma lista de pontos de passagem (waypoints) e, quando chega ao último, volta ao primeiro. Roda devagar para a direção em que vai.
+- O drone-guarda leva uma câmara montada. Reaproveitei a `SecurityCamera`: acrescentei o método `posicionar()`, que coloca a câmara na posição e na direção do drone em cada frame. O cone de visão anda com o drone e a deteção continua a ser a mesma (cone, linha de vista e ΔE).
+- Se o drone-guarda tocar no jogador, dispara logo o alarme.
+- Pus um drone no Pavilhão 5 (nível 1) e dois no exterior (nível 2): um no corredor do parque e outro no relvado da direita.
+- Para se distinguirem do drone do jogador, são vermelhos, um pouco maiores e têm uma luz a piscar.
+
+**Decisões:**
+- Não usei física nos drones-guarda: voam por cima de tudo e os percursos só passam por zonas livres, por isso basta mover a posição em direção ao ponto seguinte.
+- As constantes `VELOCIDADE_PATRULHA` e `DISTANCIA_CONTACTO` estão no início de `PatrolDrone.js`, para serem fáceis de mudar.
+
+**Uso de IA:** código gerado com o Claude (Anthropic); testei os dois níveis no browser.

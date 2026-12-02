@@ -11,6 +11,8 @@
 //           varrimento (± graus), velocidade (graus/s), campo (graus), alcance (px)
 // stands:   obstáculos tipo stand de feira (colisão e bloqueio da visão, cor diferente)
 // zonas:    nomes das zonas escritos no chão (só visual)
+// drones:   drones-guarda autónomos; pontos = percurso de patrulha (mosaicos),
+//           campo (graus) e alcance (px) da câmara do drone
 // portas:   portas com scanner (x, y, w, h em mosaicos); a forma pedida é sorteada
 // ficheirosPossiveis: posições candidatas; em cada jogo são sorteadas algumas
 //           (aleatoriedade controlada)
@@ -51,6 +53,10 @@ export const NIVEIS = [
             { x: 5, y: 13.3, texto: 'Foyer · Entrada principal' },
             { x: 15, y: 13.3, texto: 'Hall 2' },
             { x: 25, y: 13.3, texto: 'Pavilhão 5' }
+        ],
+        // Um drone-guarda a patrulhar o Pavilhão 5
+        drones: [
+            { pontos: [{ x: 21, y: 2 }, { x: 28, y: 2 }, { x: 28, y: 9 }, { x: 21, y: 9 }], campo: 50, alcance: 160 }
         ],
         // Portas nas passagens entre salas
         portas: [
@@ -129,6 +135,11 @@ export const NIVEIS = [
             { x: 4, y: 13.3, texto: 'Relvado' },
             { x: 15, y: 8.5, texto: 'Parque de estacionamento' },
             { x: 26, y: 13.6, texto: 'Entrada de serviço' }
+        ],
+        // Drones-guarda: um no corredor do parque e outro no relvado da direita
+        drones: [
+            { pontos: [{ x: 10, y: 8 }, { x: 20, y: 8 }], campo: 50, alcance: 170 },
+            { pontos: [{ x: 23, y: 2 }, { x: 28, y: 2 }, { x: 28, y: 8 }, { x: 23, y: 8 }], campo: 50, alcance: 160 }
         ],
         // Portões com scanner nas grades
         portas: [

@@ -36,10 +36,25 @@ export default class SecurityCamera {
 
         this.linha = new Phaser.Geom.Line();
         this.aDetetar = false;
+        // true quando a câmara vai montada num drone de patrulha (é o drone que a move)
+        this.movel = false;
     }
 
-    // Atualiza o ângulo da câmara (movimento sinusoidal de varrimento)
+    /**
+     * Usado pelos drones de patrulha: põe a câmara na posição e direção do drone.
+     * @param {number} x
+     * @param {number} y
+     * @param {number} angulo em radianos
+     */
+    posicionar(x, y, angulo) {
+        this.movel = true;
+        this.x = x; this.y = y; this.angulo = angulo;
+        this.sprite.setVisible(false); // o desenho é o do drone, não o da câmara
+    }
+
+    /** Atualiza o ângulo da câmara (movimento sinusoidal de varrimento). */
     atualizarAngulo(tempo) {
+        if (this.movel) return;
         if (this.varrimento > 0 && this.velocidade > 0) {
             const omega = this.velocidade / this.varrimento;
             this.angulo = this.anguloBase + Math.sin(tempo / 1000 * omega + this.fase) * this.varrimento;
