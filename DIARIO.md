@@ -262,3 +262,25 @@
 **Testei:** (a preencher)
 
 **Uso de IA:** ferramenta Claude (Anthropic). Finalidade: corrigir a posição que encontrei e criar a verificação. Resultado usado: a nova posição no `LevelConfig` e o método `validarPosicoesFicheiros()`. Verificação feita com uma posição má de propósito, para confirmar que o aviso aparece.
+
+## Sessão 7 (continuação) – 3 de dezembro de 2026
+
+**Objetivo:** passar o nível 1 para um mapa do Tiled, como estava prometido no relatório inicial.
+
+**Atividades realizadas:**
+- Criei o mapa `assets/maps/nivel1.json` no formato do Tiled (30 x 15 mosaicos de 32 px) e o tileset `assets/maps/tiles_chao.png`, com um mosaico por cor da paleta. Cada mosaico do tileset tem a propriedade "cor" com o nome da cor.
+- O mapa tem duas camadas: "chao", com a cor de cada mosaico, e "objetos", com as paredes, stands, portas, câmaras, ficheiros, zonas, o início, o núcleo e o percurso do drone-guarda. O tipo de cada objeto diz o que ele é, e as propriedades guardam os valores (ângulo, varrimento, velocidade, campo e alcance das câmaras; texto das zonas). O nome do nível, a camuflagem inicial e o número de ficheiros são propriedades do mapa.
+- O mapa é carregado na `PreloadScene` com `load.tilemapTiledJSON` e convertido pelo novo módulo `src/systems/TiledLevel.js`, que devolve o nível no mesmo formato dos níveis escritos em código. A `GameScene` escolhe a origem no método `carregarNivel()`: o nível 1 vem do Tiled e o nível 2 continua no `LevelConfig`.
+- O `criarChao()` pinta o chão mosaico a mosaico quando o nível vem do Tiled, e por retângulos quando vem do código.
+
+**Problemas:**
+- A camada de mosaicos do Tiled podia ser desenhada diretamente com `createLayer`, mas aí o que aparece no ecrã deixava de ser o que as câmaras analisam: o chão tem ruído leve e sombras que são aplicadas píxel a píxel, e o `ColorSegmenter` lê exatamente esses píxeis.
+
+**Solução:**
+- O mapa do Tiled é usado como fonte dos dados e o chão é pintado num canvas a partir das cores dos mosaicos, com o ruído e as sombras. Assim o que se vê e o que a câmara analisa continuam a ser a mesma imagem.
+
+**Decisão minha:** (a preencher)
+
+**Testei:** (a preencher)
+
+**Uso de IA:** ferramenta Claude (Anthropic). Finalidade: gerar o mapa do Tiled a partir do nível que já existia, escrever o leitor e voltar a medir o nível. Resultado usado: `assets/maps/nivel1.json`, `assets/maps/tiles_chao.png`, `src/systems/TiledLevel.js` e as alterações na `GameScene`, na `PreloadScene` e no `LevelConfig`.

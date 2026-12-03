@@ -28,6 +28,14 @@ Os drones vermelhos patrulham sozinhos um percurso de pontos (`src/objects/Patro
 
 Quando uma câmara vê o jogador, os drones vão ao sítio pelo caminho mais curto, calculado com o algoritmo A* numa grelha de mosaicos (`src/systems/Pathfinding.js`). Lá chegados, rodam à procura durante uns segundos e depois voltam à patrulha. As portas fechadas também bloqueiam o caminho.
 
+## Mapas
+
+O nível 1 está num mapa do Tiled (`assets/maps/nivel1.json`), carregado com `load.tilemapTiledJSON` e convertido por `src/systems/TiledLevel.js`. A camada de mosaicos "chao" dá a cor de cada mosaico e a camada de objetos "objetos" dá as paredes, stands, portas, câmaras, ficheiros, zonas, o início, o núcleo e o percurso do drone-guarda.
+
+A camada de mosaicos não é desenhada com `createLayer`: o chão é pintado num canvas a partir dessas cores, com o ruído leve e as sombras, porque as câmaras do jogo têm de analisar exatamente os píxeis que estão no ecrã (ver o conceito 1).
+
+O nível 2 continua definido em código, em `src/systems/LevelConfig.js`.
+
 ## Estrutura
 
 ```
@@ -39,7 +47,8 @@ src/main.js                configuração do Phaser
 src/config.js              constantes (cores, limiares, pontuação)
 src/scenes/                Boot, Preload, Menu, Instruções, Opções, Jogo, HUD, Pausa, Game Over
 src/objects/               Player (drone), SecurityCamera, PatrolDrone, ScannerDoor, Nuvem
-src/systems/               ColorUtils, ColorSegmenter, GestureRecognizer, Pathfinding, LevelConfig, AudioManager
+src/systems/               ColorUtils, ColorSegmenter, GestureRecognizer, Pathfinding, LevelConfig, TiledLevel, AudioManager
+assets/maps/               mapa do nível 1 feito no Tiled (nivel1.json) e o tileset
 src/ui/                    Botao, BotaoEcraInteiro, FundoMenu, TouchControls, ScannerPanel
 ```
 

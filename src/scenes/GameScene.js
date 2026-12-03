@@ -13,6 +13,7 @@ import GestureRecognizer from '../systems/GestureRecognizer.js';
 import Nuvem, { FATOR_SOMBRA } from '../objects/Nuvem.js';
 import PatrolDrone from '../objects/PatrolDrone.js';
 import AudioManager from '../systems/AudioManager.js';
+import carregarNivelTiled from '../systems/TiledLevel.js';
 
 // Intervalo mínimo (ms) entre dois alertas aos drones-guarda (o A* não corre em todos os frames)
 const INTERVALO_ALERTA = 600;
@@ -53,7 +54,7 @@ export default class GameScene extends Phaser.Scene {
     /** Recebe o nível, a pontuação e as vidas (vindos do menu ou do nível anterior). */
     init(data) {
         this.indiceNivel = data.nivel ?? 0;
-        this.nivel = NIVEIS[this.indiceNivel];
+        this.nivel = null;   // carregado no create(), porque pode vir de um mapa do Tiled
         this.pontos = data.pontos ?? 0;
         this.vidas = data.vidas ?? VIDAS_INICIAIS;
         this.limiar = LIMIAR_DIFICULDADE[this.registry.get('dificuldade')] ?? LIMIAR_DIFICULDADE.normal;
@@ -64,8 +65,19 @@ export default class GameScene extends Phaser.Scene {
         this.ultimoAlerta = 0;      // instante do último alerta enviado aos drones
     }
 
+    /**
+     * Lê a definição do nível: de um mapa do Tiled (quando tem 'tiled')
+     * ou da lista escrita em LevelConfig.js.
+     * @returns {object} nível no formato usado por esta cena
+     */
+    carregarNivel() {
+        const def = NIVEIS[this.indiceNivel];
+        return def.tiled ? carregarNivelTiled(this, def.tiled) : def;
+    }
+
     /** Constrói o nível: chão, paredes, portas, ficheiros, núcleo, drone e câmaras. */
     create() {
+        this.nivel = this.carregarNivel();
         this.physics.world.setBounds(0, HUD_ALTURA, px(30), 15 * TILE);
 
         this.criarChao();
@@ -136,10 +148,20 @@ export default class GameScene extends Phaser.Scene {
         canvas.width = w; canvas.height = h;
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
-        for (const r of this.nivel.chao) {
-            const c = CORES[r.cor];
-            ctx.fillStyle = `rgb(${c.r},${c.g},${c.b})`;
-            ctx.fillRect(r.x * TILE, r.y * TILE, r.w * TILE, r.h * TILE);
+        if (this.nivel.grelhaCores) {
+            // Nível vindo do Tiled: uma cor por mosaico
+            this.nivel.grelhaCores.forEach((linha, l) => linha.forEach((nome, coluna) => {
+                const c = CORES[nome];
+                ctx.fillStyle = `rgb(${c.r},${c.g},${c.b})`;
+                ctx.fillRect(coluna * TILE, l * TILE, TILE, TILE);
+            }));
+        } else {
+            // Nível escrito em código: retângulos de chão
+            for (const r of this.nivel.chao) {
+                const c = CORES[r.cor];
+                ctx.fillStyle = `rgb(${c.r},${c.g},${c.b})`;
+                ctx.fillRect(r.x * TILE, r.y * TILE, r.w * TILE, r.h * TILE);
+            }
         }
 
         // Ruído leve (±6) para o chão não ser uma cor perfeitamente lisa

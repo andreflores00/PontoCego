@@ -35,6 +35,10 @@ export default class PreloadScene extends Phaser.Scene {
             barra.fillRoundedRect(cx - 198, cy + 10, Math.max(8, 396 * v), 14, 6);
         });
 
+        // --- Mapa do nível 1 (feito no Tiled) ---
+        this.load.image('tiles-chao', 'assets/maps/tiles_chao.png');
+        this.load.tilemapTiledJSON('mapa-nivel1', 'assets/maps/nivel1.json');
+
         // --- Sons ---
         this.load.audio('collect', 'assets/sfx/collect.wav');
         this.load.audio('switch', 'assets/sfx/switch.wav');
