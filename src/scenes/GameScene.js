@@ -23,6 +23,12 @@ const VARIACAO_ANGULO = 10;
 const VELOCIDADE_MIN = 0.8;
 const VELOCIDADE_MAX = 1.25;
 
+// Interferência: amplitude do ruído (0–255) somado às leituras da câmara
+// dentro das zonas de interferência, e desvio "normal" do chão (ΔE) a
+// partir do qual o ruído começa a subir o limiar de deteção.
+const AMPLITUDE_INTERFERENCIA = 45;
+const DESVIO_NORMAL = 8;
+
 // Formas que as portas podem pedir (uma é sorteada por porta)
 const FORMAS_PORTA = ['triangulo', 'quadrado', 'circulo'];
 
@@ -68,6 +74,7 @@ export default class GameScene extends Phaser.Scene {
         this.camuflagens = this.nivel.camuflagens || CAMUFLAGENS;
         this.player = new Player(this, this.inicio.x, this.inicio.y, this.camuflagens, this.nivel.camuflagemInicial);
         this.criarNuvens();
+        this.criarInterferencia();
         this.physics.add.collider(this.player, this.paredes);
 
         // Câmaras (as coordenadas do nível estão em mosaicos)
@@ -173,6 +180,41 @@ export default class GameScene extends Phaser.Scene {
         for (let i = 0; i < n; i++) this.nuvens.push(new Nuvem(this, 170, 110, i * 520));
         if (n > 0) {
             this.segmentador.iluminacao = (x, y) => (this.nuvens.some((nv) => nv.cobre(x, y)) ? FATOR_SOMBRA : 1);
+        }
+    }
+
+    /**
+     * Cria as zonas de interferência (se o nível as tiver): desenha estática
+     * por cima do chão e liga o ruído ao segmentador, para as câmaras
+     * receberem leituras com ruído nessas zonas.
+     */
+    criarInterferencia() {
+        this.zonasInterferencia = (this.nivel.interferencia || []).map((z) =>
+            new Phaser.Geom.Rectangle(px(z.x), py(z.y), z.w * TILE, z.h * TILE));
+        if (this.zonasInterferencia.length === 0) return;
+
+        this.segmentador.ruido = (x, y) =>
+            (this.zonasInterferencia.some((r) => r.contains(x, y)) ? AMPLITUDE_INTERFERENCIA : 0);
+
+        // Estática desenhada de novo a cada 120 ms (só visual)
+        this.estatica = this.add.graphics().setDepth(7);
+        for (const r of this.zonasInterferencia) {
+            this.add.text(r.centerX, r.y - 2, 'INTERFERÊNCIA', {
+                fontFamily: FONTE, fontSize: '11px', fontStyle: 'bold', color: TEMA.avisoCss
+            }).setOrigin(0.5, 1).setDepth(7).setAlpha(0.8);
+        }
+        this.time.addEvent({ delay: 120, loop: true, callback: () => this.desenharEstatica() });
+    }
+
+    /** Desenha pontos claros e escuros ao acaso dentro das zonas de interferência. */
+    desenharEstatica() {
+        this.estatica.clear();
+        for (const r of this.zonasInterferencia) {
+            this.estatica.lineStyle(1, TEMA.aviso, 0.6).strokeRect(r.x, r.y, r.width, r.height);
+            for (let i = 0; i < 60; i++) {
+                this.estatica.fillStyle(Math.random() < 0.5 ? 0xffffff : 0x000000, 0.35);
+                this.estatica.fillRect(r.x + Math.random() * (r.width - 3), r.y + Math.random() * (r.height - 3), 3, 3);
+            }
         }
     }
 
@@ -399,7 +441,10 @@ export default class GameScene extends Phaser.Scene {
 
         // Conceito 1: quanto o drone se destaca do fundo neste momento?
         const analise = this.segmentador.analisar(this.player.cor, this.player.x, this.player.y);
-        const destaca = analise.deltaE > this.limiar;
+        // Limiar adaptativo: com um fundo muito ruidoso (interferência) a câmara
+        // não consegue separar o drone do fundo, por isso o limiar sobe
+        this.limiarAtual = this.limiar + Math.max(0, analise.desvio - DESVIO_NORMAL);
+        const destaca = analise.deltaE > this.limiarAtual;
 
         // Os drones-guarda andam e levam a sua câmara com eles
         for (const d of this.drones) d.atualizar(tempo, delta);
@@ -465,8 +510,8 @@ export default class GameScene extends Phaser.Scene {
 
     /** Envia os valores do HUD para a UIScene (através do registry). */
     atualizarHUD(dE) {
-        // Visibilidade 0–100%: ΔE igual ao limiar = 50%
-        const visibilidade = Phaser.Math.Clamp(dE / (this.limiar * 2), 0, 1);
+        // Visibilidade 0–100%: ΔE igual ao limiar atual = 50%
+        const visibilidade = Phaser.Math.Clamp(dE / ((this.limiarAtual ?? this.limiar) * 2), 0, 1);
         this.registry.set('hud', {
             pontos: this.pontos,
             vidas: this.vidas,

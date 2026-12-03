@@ -166,3 +166,27 @@
 **Testes:** confirmei no browser que os ângulos e as velocidades mudam de jogo para jogo. Testei o reconhecedor com traços tremidos de propósito: o triângulo, o quadrado e o círculo deram sempre mais de 90%, por isso o limiar de 80% continua a ser fácil de atingir.
 
 **Uso de IA:** ferramenta Claude (Anthropic). Finalidade: gerar o código do sorteio e testá-lo. Resultado usado: o método `sortearCamera()` e as três constantes. Decisão minha: fazer primeiro esta tarefa, por ser rápida, e manter o limiar prometido de 80%.
+
+## Sessão 5 (continuação) – 3 de dezembro de 2026
+
+**Objetivo:** fazer uma versão simples do gerador de interferência prometido no relatório inicial.
+
+**Atividades realizadas:**
+- Em vez de um gerador controlado pelo jogador, criei zonas de interferência fixas no exterior (as antenas do parque). Dentro delas, cada píxel que a câmara lê recebe um valor aleatório até ±45 em cada canal R, G e B.
+- O `ColorSegmenter` passou a calcular também o desvio das amostras do fundo: a distância média (ΔE) de cada amostra à cor média.
+- A `GameScene` usa um limiar adaptativo: limiar atual = limiar da dificuldade + (desvio − 8), quando o desvio passa de 8. Com o fundo cheio de ruído, a câmara não consegue separar o drone do fundo e o limiar sobe. A barra de visibilidade usa este limiar atual.
+- As zonas têm estática animada e a etiqueta "INTERFERÊNCIA", para o jogador as reconhecer.
+
+**Problemas:**
+- A primeira ideia era só somar ruído às leituras. Mas o ruído é aleatório e tem média zero: ao fazer a média de 48 amostras, quase desaparecia e o ΔE ficava praticamente igual.
+
+**Solução:**
+- Passei a medir o desvio das amostras, que cresce muito com o ruído (de cerca de 1,3 no chão normal para cerca de 25 dentro da zona), e a usá-lo para subir o limiar.
+
+**Decisões:**
+- O desvio só conta a partir de 8 (`DESVIO_NORMAL`). Assim o ruído leve do chão e as linhas do parque (desvio perto de 11) quase não mexem no equilíbrio do jogo.
+- As constantes `AMPLITUDE_INTERFERENCIA` e `DESVIO_NORMAL` estão no início da `GameScene`.
+
+**Testes:** medi no browser o ΔE e o desvio em quatro sítios (relva, alcatrão, zona de interferência e junto a uma linha do parque) e confirmei que só a zona de interferência sobe muito o limiar.
+
+**Uso de IA:** ferramenta Claude (Anthropic). Finalidade: propor e gerar o código das zonas e do limiar adaptativo, e testá-lo. Resultado usado: as alterações no `ColorSegmenter` e na `GameScene` e as duas zonas no nível 2. Decisão minha: fazer uma versão simples com zonas fixas no exterior, em vez de um gerador controlado pelo jogador.

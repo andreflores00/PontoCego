@@ -19,6 +19,7 @@ Abrir a pasta no VS Code e usar o **Live Server** em `index.html` (os módulos E
 
 1. **Segmentação por cor (ΔE em espaço Lab)** — `src/systems/ColorSegmenter.js` e `src/systems/ColorUtils.js`. A câmara lê os píxeis do chão à volta do drone, calcula a cor média em Lab e a distância ΔE (CIE76) à cor do drone. Acima do limiar, o drone é segmentado (bounding box) e o alarme enche.
    No nível exterior há sombras fixas (edifício, árvores) e nuvens que passam: o chão fica mais escuro e o ΔE muda, por isso a camuflagem tem de ser ajustada (`src/objects/Nuvem.js`).
+   Nas zonas de interferência do exterior, as leituras da câmara recebem ruído. O segmentador mede o desvio das amostras e o limiar de deteção sobe com esse desvio (limiar adaptativo), por isso o drone fica mais difícil de detetar lá dentro.
 2. **Correspondência de padrões ($1 Unistroke Recognizer)** — `src/systems/GestureRecognizer.js`, `src/objects/ScannerDoor.js` e `src/ui/ScannerPanel.js`. Perto de uma porta, o jogador desenha a forma pedida (triângulo, quadrado ou círculo). O traço é normalizado (reamostragem, rotação, escala, translação) e comparado com os modelos; a porta abre com a forma certa e semelhança ≥ 80%.
 
 ## Drones-guarda autónomos (extra)

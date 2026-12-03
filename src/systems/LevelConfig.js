@@ -13,6 +13,7 @@
 // zonas:    nomes das zonas escritos no chão (só visual)
 // drones:   drones-guarda autónomos; pontos = percurso de patrulha (mosaicos),
 //           campo (graus) e alcance (px) da câmara do drone
+// interferencia: zonas onde as câmaras recebem leituras com ruído (só exterior)
 // portas:   portas com scanner (x, y, w, h em mosaicos); a forma pedida é sorteada
 // ficheirosPossiveis: posições candidatas; em cada jogo são sorteadas algumas
 //           (aleatoriedade controlada)
@@ -140,6 +141,11 @@ export const NIVEIS = [
         drones: [
             { pontos: [{ x: 10, y: 8 }, { x: 20, y: 8 }], campo: 50, alcance: 170 },
             { pontos: [{ x: 23, y: 2 }, { x: 28, y: 2 }, { x: 28, y: 8 }, { x: 23, y: 8 }], campo: 50, alcance: 160 }
+        ],
+        // Zonas de interferência (antenas do parque): a leitura da câmara tem ruído
+        interferencia: [
+            { x: 9, y: 7, w: 3, h: 3 },
+            { x: 18, y: 11, w: 3, h: 3 }
         ],
         // Portões com scanner nas grades
         portas: [
