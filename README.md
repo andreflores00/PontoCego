@@ -36,6 +36,14 @@ A camada de mosaicos não é desenhada com `createLayer`: o chão é pintado num
 
 O nível 2 continua definido em código, em `src/systems/LevelConfig.js`.
 
+## Notas sobre o comportamento
+
+- **Ângulos das câmaras.** Em cada jogo o ângulo inicial de cada câmara é sorteado até ±10° e a velocidade de varrimento é multiplicada por um valor entre 0,8 e 1,25. O sorteio repete-se enquanto a câmara conseguir ver o mosaico onde o drone começa. No nível 1 isso limita a câmara da Foyer, que só fica com ângulos entre 80° e 87° (8 dos 21 valores possíveis); as restantes câmaras dos dois níveis mantêm a variação completa.
+
+## Diferenças em relação ao relatório inicial
+
+- As classes `ScoreManager` e `LevelManager` indicadas no relatório inicial não existem. A pontuação ficou na `GameScene` (campo `pontos`, métodos `apanharFicheiro()`, `serDetetado()` e `chegarAoNucleo()`, e as constantes `PONTOS` em `config.js`) e os níveis ficaram em `LevelConfig.js` e no mapa do Tiled. Só foi extraído o `AudioManager`.
+
 ## Estrutura
 
 ```

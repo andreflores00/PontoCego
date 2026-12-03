@@ -284,3 +284,18 @@
 **Testei:** (a preencher)
 
 **Uso de IA:** ferramenta Claude (Anthropic). Finalidade: gerar o mapa do Tiled a partir do nível que já existia, escrever o leitor e voltar a medir o nível. Resultado usado: `assets/maps/nivel1.json`, `assets/maps/tiles_chao.png`, `src/systems/TiledLevel.js` e as alterações na `GameScene`, na `PreloadScene` e no `LevelConfig`.
+
+## Sessão 7 (continuação) – 3 de dezembro de 2026
+
+**Objetivo:** deixar escrito no README o que mudou em relação ao relatório inicial.
+
+**Atividades realizadas:**
+- Juntei ao README uma nota sobre o sorteio dos ângulos das câmaras: como o sorteio se repete enquanto a câmara puder ver o mosaico de início, a câmara da Foyer (nível 1) fica só com ângulos entre 80° e 87°, ou seja 8 dos 21 valores possíveis. Medi os valores aceites câmara a câmara e todas as outras, nos dois níveis, mantêm a variação completa de ±10°.
+- Juntei também uma secção com as diferenças em relação ao relatório inicial: as classes `ScoreManager` e `LevelManager` não existem. A pontuação ficou na `GameScene` e os níveis no `LevelConfig` e no mapa do Tiled; só foi extraído o `AudioManager`.
+- A opção para escolher a cor base do drone também não foi feita: fica nas melhorias do relatório final.
+
+**Decisão minha:** (a preencher)
+
+**Testei:** (a preencher)
+
+**Uso de IA:** ferramenta Claude (Anthropic). Finalidade: medir os ângulos aceites por cada câmara e escrever as notas do README. Resultado usado: as duas secções novas do README.
