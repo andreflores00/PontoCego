@@ -30,6 +30,13 @@ const VELOCIDADE_MAX = 1.25;
 const AMPLITUDE_INTERFERENCIA = 45;
 const DESVIO_NORMAL = 8;
 
+// N.º máximo de sorteios por câmara até encontrar um ângulo que não veja o início
+const TENTATIVAS_SORTEIO = 10;
+
+// Invulnerabilidade (ms) no início do nível e sempre que o drone reaparece:
+// dá tempo ao jogador para escolher a cor certa antes de as câmaras contarem.
+const TEMPO_INVULNERAVEL = 1800;
+
 // Formas que as portas podem pedir (uma é sorteada por porta)
 const FORMAS_PORTA = ['triangulo', 'quadrado', 'circulo'];
 
@@ -53,7 +60,7 @@ export default class GameScene extends Phaser.Scene {
         this.limiar = LIMIAR_DIFICULDADE[this.registry.get('dificuldade')] ?? LIMIAR_DIFICULDADE.normal;
         this.suspeita = 0;          // 0..1, enche enquanto uma câmara vê o drone
         this.detecoesNivel = 0;
-        this.invulneravel = 0;      // ms de proteção depois de ser apanhado
+        this.invulneravel = TEMPO_INVULNERAVEL;   // ms de proteção (no início e depois de ser apanhado)
         this.terminou = false;
         this.ultimoAlerta = 0;      // instante do último alerta enviado aos drones
     }
@@ -273,16 +280,47 @@ export default class GameScene extends Phaser.Scene {
     /**
      * Devolve uma cópia da definição da câmara com o ângulo e a velocidade
      * sorteados dentro de limites (aleatoriedade controlada) e já em píxeis.
+     * O sorteio repete-se (até TENTATIVAS_SORTEIO vezes) se a câmara puder ver
+     * o mosaico onde o drone começa; se nenhuma tentativa servir, usa o ângulo
+     * original do nível, que foi escolhido para não o ver.
      * @param {object} c definição da câmara no LevelConfig (em mosaicos)
      */
     sortearCamera(c) {
-        return {
-            ...c,
-            x: px(c.x),
-            y: py(c.y),
-            angulo: c.angulo + Phaser.Math.Between(-VARIACAO_ANGULO, VARIACAO_ANGULO),
-            velocidade: c.velocidade * Phaser.Math.FloatBetween(VELOCIDADE_MIN, VELOCIDADE_MAX)
-        };
+        const base = { ...c, x: px(c.x), y: py(c.y) };
+        for (let i = 0; i < TENTATIVAS_SORTEIO; i++) {
+            const tentativa = {
+                ...base,
+                angulo: c.angulo + Phaser.Math.Between(-VARIACAO_ANGULO, VARIACAO_ANGULO),
+                velocidade: c.velocidade * Phaser.Math.FloatBetween(VELOCIDADE_MIN, VELOCIDADE_MAX)
+            };
+            if (!this.cameraPodeVerInicio(tentativa)) return tentativa;
+        }
+        return base;
+    }
+
+    /**
+     * Verdadeiro se uma câmara (já em píxeis), em algum ponto do seu varrimento,
+     * pode ver o mosaico de início do drone. Testa o centro e os 4 cantos
+     * do mosaico, porque o drone ocupa quase o mosaico todo.
+     * @param {object} cam definição da câmara (x, y, angulo, varrimento, campo, alcance)
+     */
+    cameraPodeVerInicio(cam) {
+        const metade = TILE / 2 - 2;
+        const pontos = [[0, 0], [-metade, -metade], [metade, -metade], [-metade, metade], [metade, metade]]
+            .map(([dx, dy]) => ({ x: this.inicio.x + dx, y: this.inicio.y + dy }));
+        const linha = new Phaser.Geom.Line();
+        // Ângulo máximo visível: metade do campo + o varrimento (para cada lado)
+        const abertura = Phaser.Math.DegToRad(cam.campo / 2 + (cam.varrimento || 0));
+        const angulo = Phaser.Math.DegToRad(cam.angulo);
+
+        return pontos.some((p) => {
+            if (Phaser.Math.Distance.Between(cam.x, cam.y, p.x, p.y) > cam.alcance) return false;
+            const diff = Math.abs(Phaser.Math.Angle.Wrap(Phaser.Math.Angle.Between(cam.x, cam.y, p.x, p.y) - angulo));
+            if (diff > abertura) return false;
+            // Linha de vista: nenhuma parede pelo meio
+            linha.setTo(cam.x, cam.y, p.x, p.y);
+            return !this.retangulosParedes.some((r) => Phaser.Geom.Intersects.LineToRectangle(linha, r));
+        });
     }
 
     /** Cria as portas com scanner; cada uma pede uma forma sorteada. */
@@ -396,7 +434,7 @@ export default class GameScene extends Phaser.Scene {
             return;
         }
         this.player.setPosition(this.inicio.x, this.inicio.y);
-        this.invulneravel = 1200;
+        this.invulneravel = TEMPO_INVULNERAVEL;
     }
 
     /** Resultado de uma tentativa no scanner: abre a porta se o padrão estiver certo. */

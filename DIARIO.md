@@ -209,3 +209,20 @@
 **Testes:** no browser, mudei o volume para 30% e confirmei que ficou guardado e aplicado. O motor sobe quando o drone anda e fica a 0 na pausa.
 
 **Uso de IA:** ferramenta Claude (Anthropic). Finalidade: gerar o `AudioManager`, a barra de volume, o som do motor e o script dos sons. Resultado usado: estes ficheiros e as alterações na `GameScene`, na `BootScene` e nas Opções. Decisão minha: extrair só um `AudioManager` pequeno, sem refatorar as outras classes, e não criar o `LevelManager` e o `ScoreManager` que estavam no relatório inicial.
+
+## Sessão 6 – 3 de dezembro de 2026
+
+**Objetivo:** corrigir o início injusto do nível 1.
+
+**Problemas:**
+- Desde que o ângulo das câmaras passou a ser sorteado (±10°), a câmara de cima da Foyer via o mosaico onde o drone nasce em cerca de 2/3 dos jogos (quando o ângulo passava dos 95°). O nível 1 começa com a cor Areia, que não combina com o chão azul (ΔE perto de 63), e o drone reaparecia no mesmo sítio. Com o jogador parado, perdiam-se as 3 vidas em menos de 4 segundos.
+
+**Solução:**
+- No `sortearCamera()`, o sorteio repete-se até 10 vezes (`TENTATIVAS_SORTEIO`) até a câmara não conseguir ver o mosaico de início em nenhum ponto do seu varrimento. O novo método `cameraPodeVerInicio()` testa o centro e os quatro cantos do mosaico: distância, ângulo (metade do campo mais o varrimento) e linha de vista sem paredes. Se nenhuma tentativa servir, a câmara fica com o ângulo original do nível.
+- O drone fica invulnerável durante 1,8 s no início do nível e sempre que reaparece (`TEMPO_INVULNERAVEL` na `GameScene`; antes eram 1,2 s e só depois de ser apanhado). Dá tempo para escolher a cor certa.
+
+**Decisão minha:** (a preencher)
+
+**Testei:** (a preencher)
+
+**Uso de IA:** ferramenta Claude (Anthropic). Finalidade: corrigir o problema que encontrei num teste automático e voltar a testar. Resultado usado: os métodos `sortearCamera()` e `cameraPodeVerInicio()` e as constantes `TENTATIVAS_SORTEIO` e `TEMPO_INVULNERAVEL`.
