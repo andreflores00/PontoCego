@@ -10,6 +10,7 @@
 
 const NUM_RAIOS = 40;
 
+/** Câmara de vigilância: varre um ângulo e deteta o que vê no seu cone. */
 export default class SecurityCamera {
     /**
      * @param {Phaser.Scene} scene
@@ -110,6 +111,7 @@ export default class SecurityCamera {
         this.cone.strokePoints(pontos, true);
     }
 
+    /** Remove o cone e o sprite desta câmara (ao sair do nível). */
     destruir() {
         this.cone.destroy();
         this.sprite.destroy();

@@ -10,7 +10,9 @@ import { LARGURA, ALTURA, FONTE, TEMA } from '../config.js';
 const T_DRONE = 36;
 const FRAMES_DRONE = 4;
 
+/** Mostra a barra de progresso e cria as texturas e animações do jogo. */
 export default class PreloadScene extends Phaser.Scene {
+    /** Regista a cena com a chave "PreloadScene". */
     constructor() { super('PreloadScene'); }
 
     /** Mostra a barra de progresso e carrega os sons. */

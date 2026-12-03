@@ -13,7 +13,9 @@ const LARGURA_BARRA = 300;
 const DIFICULDADES = ['facil', 'normal', 'dificil'];
 const NOMES = { facil: 'Fácil', normal: 'Normal', dificil: 'Difícil' };
 
+/** Ecrã das opções: som, volume dos efeitos e dificuldade. */
 export default class OptionsScene extends Phaser.Scene {
+    /** Regista a cena com a chave "OptionsScene". */
     constructor() { super('OptionsScene'); }
 
     /** Monta o ecrã das opções. */

@@ -5,6 +5,7 @@ import { rgbParaHex } from '../config.js';
 
 const VELOCIDADE = 150;
 
+/** O drone do jogador: move-se, anima-se e muda de cor de camuflagem. */
 export default class Player extends Phaser.Physics.Arcade.Sprite {
     /**
      * @param {Phaser.Scene} scene

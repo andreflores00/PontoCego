@@ -48,7 +48,9 @@ const TEMPO_ATE_ALARME = 800;
 const px = (t) => t * TILE;
 const py = (t) => HUD_ALTURA + t * TILE;
 
+/** Cena principal: constrói o nível e corre o jogo. */
 export default class GameScene extends Phaser.Scene {
+    /** Regista a cena com a chave "GameScene". */
     constructor() { super('GameScene'); }
 
     /** Recebe o nível, a pontuação e as vidas (vindos do menu ou do nível anterior). */

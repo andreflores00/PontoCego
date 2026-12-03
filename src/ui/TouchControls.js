@@ -50,6 +50,7 @@ export default class TouchControls {
         scene.input.on('pointermove', (p) => {
             if (p.id === this.ponteiroJoystick) this.atualizar(p);
         });
+        /** Larga o joystick: a pega volta ao centro e o drone pára. */
         const soltar = (p) => {
             if (p.id === this.ponteiroJoystick) {
                 this.ponteiroJoystick = null;

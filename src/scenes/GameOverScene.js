@@ -5,7 +5,9 @@ import { LARGURA, FONTE, TEMA } from '../config.js';
 import Botao from '../ui/Botao.js';
 import FundoMenu from '../ui/FundoMenu.js';
 
+/** Ecrã final: resultado, pontuação, recorde e botões. */
 export default class GameOverScene extends Phaser.Scene {
+    /** Regista a cena com a chave "GameOverScene". */
     constructor() { super('GameOverScene'); }
 
     /** Recebe a pontuação final e se o jogador venceu. */

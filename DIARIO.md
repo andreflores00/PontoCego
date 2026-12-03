@@ -299,3 +299,19 @@
 **Testei:** (a preencher)
 
 **Uso de IA:** ferramenta Claude (Anthropic). Finalidade: medir os ângulos aceites por cada câmara e escrever as notas do README. Resultado usado: as duas secções novas do README.
+
+## Sessão 7 (continuação) – 3 de dezembro de 2026
+
+**Objetivo:** rever os comentários do código todo.
+
+**Atividades realizadas:**
+- Passei por todos os ficheiros de `src/` à procura de classes, funções e métodos sem comentário, com um pequeno script que compara cada declaração com as linhas anteriores.
+- Faltava comentário em 9 classes de cena, nas classes `Player`, `SecurityCamera`, `PatrolDrone` e `GestureRecognizer`, em todos os construtores das cenas e no método `destruir()` da `SecurityCamera`. Escrevi um comentário em cada um.
+- Também comentei as funções auxiliares curtas que estavam sem explicação: `chave()` e `h()` no A*, `adicionar()` no reconhecedor e `soltar()` no joystick.
+- Confirmei no fim que não ficou nenhuma declaração sem comentário.
+
+**Decisão minha:** (a preencher)
+
+**Testei:** (a preencher)
+
+**Uso de IA:** ferramenta Claude (Anthropic). Finalidade: encontrar as declarações sem comentário e escrever os que faltavam. Resultado usado: os comentários novos nos ficheiros de `src/`.

@@ -14,7 +14,9 @@ const CARTOES = [
     { titulo: 'Chega ao núcleo', texto: 'Apanha os ficheiros pelo caminho para ganhar pontos.' }
 ];
 
+/** Ecrã com as regras do jogo e os controlos. */
 export default class InstructionsScene extends Phaser.Scene {
+    /** Regista a cena com a chave "InstructionsScene". */
     constructor() { super('InstructionsScene'); }
 
     /** Monta o ecrã das instruções. */

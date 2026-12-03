@@ -179,10 +179,12 @@ function variantesPoligono(vertices) {
     return variantes;
 }
 
+/** Reconhecedor de formas desenhadas (algoritmo $1 Unistroke). */
 export default class GestureRecognizer {
     /** Cria os modelos de cada forma (já normalizados). */
     constructor() {
         this.modelos = [];
+        /** Normaliza um traço-modelo e guarda-o com o nome da forma. */
         const adicionar = (nome, pontos) => this.modelos.push({ nome, pontos: normalizar(pontos) });
 
         variantesPoligono([[0, -100], [87, 50], [-87, 50]]).forEach((p) => adicionar('triangulo', p));

@@ -3,7 +3,9 @@
 // =====================================================
 import AudioManager from '../systems/AudioManager.js';
 
+/** Primeira cena: aplica as opções guardadas e passa ao carregamento. */
 export default class BootScene extends Phaser.Scene {
+    /** Lê as opções guardadas e arranca o carregamento. */
     constructor() { super('BootScene'); }
 
     /** Lê as opções do localStorage, guarda-as no registry e passa ao carregamento. */

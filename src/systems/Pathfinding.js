@@ -79,8 +79,10 @@ export function encontrarCaminho(grelha, inicio, fim) {
     fim = mosaicoLivre(grelha, fim);
     if (!inicio || !fim) return null;
 
+    /** Número único de um mosaico, para o usar como chave nos mapas. */
     const chave = (m) => m.l * COLUNAS + m.c;
-    const h = (m) => Math.abs(m.c - fim.c) + Math.abs(m.l - fim.l);   // distância de Manhattan
+    /** Estimativa do que falta até ao fim (distância de Manhattan). */
+    const h = (m) => Math.abs(m.c - fim.c) + Math.abs(m.l - fim.l);
 
     const abertos = [inicio];                  // mosaicos por explorar
     const veioDe = new Map();                  // para reconstruir o caminho no fim

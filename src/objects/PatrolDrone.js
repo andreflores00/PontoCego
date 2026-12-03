@@ -30,6 +30,7 @@ const VELOCIDADE_RODAR = 4;
 const centroX = (t) => t * TILE + TILE / 2;
 const centroY = (t) => HUD_ALTURA + t * TILE + TILE / 2;
 
+/** Drone-guarda que patrulha sozinho e leva uma câmara montada. */
 export default class PatrolDrone {
     /**
      * @param {Phaser.Scene} scene

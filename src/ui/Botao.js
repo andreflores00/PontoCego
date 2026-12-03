@@ -33,7 +33,7 @@ export default class Botao extends Phaser.GameObjects.Container {
         this.setSize(largura, altura);
         this.setInteractive({ useHandCursor: true });
 
-        // Efeito ao passar o rato por cima
+        // Efeito ao passar o rato por cima (ou ao tocar)
         this.on('pointerover', () => {
             this.desenhar(true);
             scene.tweens.add({ targets: this, scale: 1.05, duration: 120 });

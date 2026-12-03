@@ -6,7 +6,9 @@ import Botao from '../ui/Botao.js';
 import FundoMenu from '../ui/FundoMenu.js';
 import BotaoEcraInteiro from '../ui/BotaoEcraInteiro.js';
 
+/** Ecrã inicial: título, drone animado, botões e melhor pontuação. */
 export default class MenuScene extends Phaser.Scene {
+    /** Regista a cena com a chave "MenuScene". */
     constructor() { super('MenuScene'); }
 
     /** Monta o menu: título, drone animado, botões e recorde. */

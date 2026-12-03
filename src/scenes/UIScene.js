@@ -10,7 +10,9 @@ import { FRACAO_VISIVEL } from '../systems/ColorSegmenter.js';
 // Posição e tamanho da barra de visibilidade
 const BARRA_X = 470, BARRA_W = 170;
 
+/** HUD do jogo: pontos, ficheiros, barras, cor, vidas, pausa e ecrã inteiro. */
 export default class UIScene extends Phaser.Scene {
+    /** Regista a cena com a chave "UIScene". */
     constructor() { super('UIScene'); }
 
     /** Recebe o nome do nível e o total de ficheiros. */

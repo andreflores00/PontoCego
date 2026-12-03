@@ -5,7 +5,9 @@
 import { LARGURA, ALTURA, FONTE, TEMA } from '../config.js';
 import Botao from '../ui/Botao.js';
 
+/** Menu de pausa, por cima do jogo parado. */
 export default class PauseScene extends Phaser.Scene {
+    /** Regista a cena com a chave "PauseScene". */
     constructor() { super('PauseScene'); }
 
     /** Escurece o jogo e mostra os botões Continuar e Menu. */
