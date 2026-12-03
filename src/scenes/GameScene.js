@@ -330,8 +330,12 @@ export default class GameScene extends Phaser.Scene {
             new ScannerDoor(this, def, Phaser.Utils.Array.GetRandom(FORMAS_PORTA), this.paredes, this.retangulosParedes));
     }
 
-    // Aleatoriedade controlada: sorteia N posições das candidatas do nível
+    /**
+     * Cria os ficheiros a apanhar. Aleatoriedade controlada: em cada jogo são
+     * sorteadas numFicheiros posições entre as candidatas do nível.
+     */
     criarFicheiros() {
+        this.validarPosicoesFicheiros();
         this.ficheiros = this.physics.add.staticGroup();
         const posicoes = Phaser.Utils.Array.Shuffle([...this.nivel.ficheirosPossiveis])
             .slice(0, this.nivel.numFicheiros);
@@ -342,6 +346,21 @@ export default class GameScene extends Phaser.Scene {
         }
         this.totalFicheiros = posicoes.length;
         this.ficheirosApanhados = 0;
+    }
+
+    /**
+     * Verifica se alguma posição candidata de ficheiro cai dentro de uma parede,
+     * obstáculo ou porta: aí o ficheiro ficaria inalcançável. Não corrige nada,
+     * só avisa na consola do browser (F12) ao arrancar o nível, para o erro
+     * aparecer logo em vez de só se notar a jogar.
+     */
+    validarPosicoesFicheiros() {
+        for (const p of this.nivel.ficheirosPossiveis) {
+            const cx = px(p.x) + TILE / 2, cy = py(p.y) + TILE / 2;
+            if (this.retangulosParedes.some((r) => r.contains(cx, cy))) {
+                console.warn(`[${this.nivel.nome}] posição de ficheiro (${p.x}, ${p.y}) cai dentro de um obstáculo: o ficheiro não se consegue apanhar.`);
+            }
+        }
     }
 
     /** Cria o núcleo de dados (a saída do nível). */

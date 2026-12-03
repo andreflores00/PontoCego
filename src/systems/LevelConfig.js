@@ -163,7 +163,7 @@ export const NIVEIS = [
         ],
         ficheirosPossiveis: [
             { x: 3, y: 3 }, { x: 6, y: 11 }, { x: 11, y: 8 }, { x: 17, y: 2 },
-            { x: 19, y: 12 }, { x: 24, y: 3 }, { x: 27, y: 9 }, { x: 13, y: 12 }
+            { x: 19, y: 12 }, { x: 24, y: 3 }, { x: 27, y: 9 }, { x: 15, y: 12 }
         ],
         numFicheiros: 5
     }

@@ -245,3 +245,20 @@
 **Testei:** (a preencher)
 
 **Uso de IA:** ferramenta Claude (Anthropic). Finalidade: corrigir o segmentador a partir das medições que fiz num teste automático, medir outra vez com uma grelha de mosaicos e ajustar as sombras do nível 2. Resultado usado: os métodos `dentroDeObstaculo()`, `amostrarFundo()`, `mediaEDesvio()` e `analisar()` do `ColorSegmenter`, as alterações na `GameScene`, na `UIScene` e nas sombras do `LevelConfig`.
+
+## Sessão 7 – 3 de dezembro de 2026
+
+**Objetivo:** corrigir uma posição de ficheiro inalcançável no nível 2 e evitar que o erro se repita.
+
+**Problemas:**
+- No nível 2, a posição candidata de ficheiro (13, 12) caía dentro do carro amarelo, que tem colisão. Quando essa posição saía no sorteio, o ficheiro aparecia dentro do carro e não se conseguia apanhar, por isso não dava para fazer os 5 ficheiros do nível.
+
+**Solução:**
+- Mudei a posição para (15, 12), num lugar de estacionamento vazio.
+- Acrescentei o método `validarPosicoesFicheiros()` à `GameScene`, chamado ao criar os ficheiros. Percorre as posições candidatas do nível e escreve um aviso na consola do browser (F12) se alguma cair dentro de uma parede, obstáculo ou porta. Não corrige nada: serve para o erro aparecer logo no arranque, em vez de só se notar a jogar.
+
+**Decisão minha:** (a preencher)
+
+**Testei:** (a preencher)
+
+**Uso de IA:** ferramenta Claude (Anthropic). Finalidade: corrigir a posição que encontrei e criar a verificação. Resultado usado: a nova posição no `LevelConfig` e o método `validarPosicoesFicheiros()`. Verificação feita com uma posição má de propósito, para confirmar que o aviso aparece.
