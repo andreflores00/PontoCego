@@ -1012,7 +1012,7 @@
   {
    "name": "camuflagemInicial",
    "type": "int",
-   "value": 2
+   "value": 0
   },
   {
    "name": "numFicheiros",

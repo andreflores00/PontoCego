@@ -1,7 +1,7 @@
 // =====================================================
 // GameScene.js — cena principal do jogo
 // =====================================================
-import { TILE, HUD_ALTURA, LARGURA, CORES, CAMUFLAGENS, LIMIAR_DIFICULDADE, PONTOS, VIDAS_INICIAIS, FONTE, TEMA, rgbParaHex } from '../config.js';
+import { TILE, HUD_ALTURA, LARGURA, ALTURA, CORES, CAMUFLAGENS, LIMIAR_DIFICULDADE, PONTOS, VIDAS_INICIAIS, FONTE, TEMA, rgbParaHex } from '../config.js';
 import { NIVEIS } from '../systems/LevelConfig.js';
 import ColorSegmenter, { FRACAO_VISIVEL } from '../systems/ColorSegmenter.js';
 import Player from '../objects/Player.js';
@@ -39,6 +39,9 @@ const TEMPO_INVULNERAVEL = 1800;
 
 // Formas que as portas podem pedir (uma é sorteada por porta)
 const FORMAS_PORTA = ['triangulo', 'quadrado', 'circulo'];
+
+// Tempo (ms) que a dica dos controlos fica no ecrã no início de cada nível
+const TEMPO_DICA_CONTROLOS = 4000;
 
 // Tempo (ms) que uma câmara precisa de ver o drone para disparar o alarme.
 // Aumentar este valor torna o jogo mais fácil.
@@ -133,6 +136,7 @@ export default class GameScene extends Phaser.Scene {
 
         this.cameras.main.fadeIn(400, 11, 13, 18);
         this.mostrarIntroNivel();
+        this.mostrarDicaControlos();
 
         // Ao sair desta cena fecha também o HUD e a pausa
         this.events.once('shutdown', () => {
@@ -429,6 +433,25 @@ export default class GameScene extends Phaser.Scene {
             `limiar: ${a.limiar.toFixed(1)}  (desvio do fundo ${a.desvio.toFixed(1)})`,
             `câmaras a ver: ${cameras}`
         ].join('\n'));
+    }
+
+    /**
+     * Mostra, nos primeiros segundos de cada nível, como se muda a cor do drone.
+     * O texto muda conforme se joga com teclado ou com o dedo.
+     */
+    mostrarDicaControlos() {
+        const texto = this.sys.game.device.input.touch
+            ? 'Toca nos botões de cor'
+            : '1 · 2 · 3: mudar a cor do drone';
+        const y = ALTURA - 40;
+        const caixa = this.add.rectangle(LARGURA / 2, y, 360, 36, 0x000000, 0.65).setDepth(150);
+        const label = this.add.text(LARGURA / 2, y, texto, {
+            fontFamily: FONTE, fontSize: '17px', fontStyle: 'bold', color: TEMA.destaqueCss
+        }).setOrigin(0.5).setDepth(151);
+        this.tweens.add({
+            targets: [caixa, label], alpha: 0, delay: TEMPO_DICA_CONTROLOS, duration: 600,
+            onComplete: () => { caixa.destroy(); label.destroy(); }
+        });
     }
 
     /** Teclado (WASD/setas, 1-3), controlos táteis e sobreposições (ficheiros e núcleo). */

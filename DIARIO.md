@@ -331,3 +331,18 @@
 **Testei:** (a preencher)
 
 **Uso de IA:** ferramenta Claude (Anthropic). Finalidade: criar o painel de depuração e ligá-lo aos valores do segmentador. Resultado usado: os métodos `criarPainelDepuracao()`, `alternarDepuracao()` e `atualizarPainelDepuracao()` na `GameScene` e os campos novos devolvidos pelo `ColorSegmenter`.
+
+## Sessão 8 – 3 de dezembro de 2026
+
+**Objetivo:** tornar o início do nível 1 mais justo e explicar os controlos logo no arranque.
+
+**Atividades realizadas:**
+- O nível 1 passou a começar com a cor Azul em vez de Areia (propriedade `camuflagemInicial` do mapa do Tiled, de 2 para 0). Como a Foyer tem o chão azul, o drone começa camuflado: a visibilidade no ponto de partida passou de 100% para 2%.
+- Nos primeiros 4 segundos de cada nível aparece em baixo uma dica com a forma de mudar de cor: "1 · 2 · 3: mudar a cor do drone" no computador e "Toca nos botões de cor" no telemóvel. O texto é escolhido conforme o dispositivo tem ecrã tátil.
+- O tempo da dica está na constante `TEMPO_DICA_CONTROLOS` (4000 ms), no início da `GameScene`.
+
+**Decisão minha:** (a preencher)
+
+**Testei:** (a preencher)
+
+**Uso de IA:** ferramenta Claude (Anthropic). Finalidade: mudar a cor inicial, criar a dica e testar o arranque do nível. Resultado usado: a propriedade do mapa e o método `mostrarDicaControlos()` da `GameScene`.
