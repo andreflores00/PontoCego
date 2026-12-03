@@ -16,6 +16,13 @@ import PatrolDrone from '../objects/PatrolDrone.js';
 // Intervalo mínimo (ms) entre dois alertas aos drones-guarda (o A* não corre em todos os frames)
 const INTERVALO_ALERTA = 600;
 
+// Aleatoriedade controlada das câmaras: em cada jogo o ângulo inicial
+// varia até ±VARIACAO_ANGULO graus e a velocidade de varrimento é
+// multiplicada por um valor entre VELOCIDADE_MIN e VELOCIDADE_MAX.
+const VARIACAO_ANGULO = 10;
+const VELOCIDADE_MIN = 0.8;
+const VELOCIDADE_MAX = 1.25;
+
 // Formas que as portas podem pedir (uma é sorteada por porta)
 const FORMAS_PORTA = ['triangulo', 'quadrado', 'circulo'];
 
@@ -65,7 +72,7 @@ export default class GameScene extends Phaser.Scene {
 
         // Câmaras (as coordenadas do nível estão em mosaicos)
         this.cameras_ = this.nivel.cameras.map((c) =>
-            new SecurityCamera(this, { ...c, x: px(c.x), y: py(c.y) }, this.retangulosParedes));
+            new SecurityCamera(this, this.sortearCamera(c), this.retangulosParedes));
 
         // Drones-guarda autónomos (cada um leva uma câmara)
         this.drones = (this.nivel.drones || []).map((d) => new PatrolDrone(this, d, this.retangulosParedes));
@@ -209,6 +216,21 @@ export default class GameScene extends Phaser.Scene {
                 fontFamily: FONTE, fontSize: '14px', color: '#ffffff'
             }).setOrigin(0.5).setAlpha(0.55).setDepth(4);
         }
+    }
+
+    /**
+     * Devolve uma cópia da definição da câmara com o ângulo e a velocidade
+     * sorteados dentro de limites (aleatoriedade controlada) e já em píxeis.
+     * @param {object} c definição da câmara no LevelConfig (em mosaicos)
+     */
+    sortearCamera(c) {
+        return {
+            ...c,
+            x: px(c.x),
+            y: py(c.y),
+            angulo: c.angulo + Phaser.Math.Between(-VARIACAO_ANGULO, VARIACAO_ANGULO),
+            velocidade: c.velocidade * Phaser.Math.FloatBetween(VELOCIDADE_MIN, VELOCIDADE_MAX)
+        };
     }
 
     /** Cria as portas com scanner; cada uma pede uma forma sorteada. */

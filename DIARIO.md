@@ -153,3 +153,16 @@
 **Testes:** testei a função do A* em separado (o caminho existe com as portas abertas e não existe com uma porta fechada) e no browser: o drone do parque foi ao ponto indicado, procurou e voltou à patrulha.
 
 **Uso de IA:** código gerado com o Claude (Anthropic).
+
+## Sessão 5 – 3 de dezembro de 2026
+
+**Objetivo:** cumprir o que ficou prometido no relatório inicial e ainda faltava, a começar pela aleatoriedade das câmaras.
+
+**Atividades realizadas:**
+- Comparei o relatório de 18 de novembro com o código e fiz a lista do que faltava: aleatoriedade das câmaras, gerador de interferência, som de passos, controlo de volume, cor base do drone, mapas no Tiled e o limiar do scanner (prometi 80% e estava em 75%).
+- As câmaras passaram a ter o ângulo inicial e a velocidade de varrimento sorteados em cada jogo, dentro de limites: o ângulo varia até ±10° e a velocidade é multiplicada por um valor entre 0,8 e 1,25. O código está no método `sortearCamera()` da `GameScene`, com as constantes `VARIACAO_ANGULO`, `VELOCIDADE_MIN` e `VELOCIDADE_MAX`.
+- Subi o limiar do scanner para 80% (`LIMIAR_PADRAO` em `ScannerPanel.js`), como estava no relatório inicial.
+
+**Testes:** confirmei no browser que os ângulos e as velocidades mudam de jogo para jogo. Testei o reconhecedor com traços tremidos de propósito: o triângulo, o quadrado e o círculo deram sempre mais de 90%, por isso o limiar de 80% continua a ser fácil de atingir.
+
+**Uso de IA:** ferramenta Claude (Anthropic). Finalidade: gerar o código do sorteio e testá-lo. Resultado usado: o método `sortearCamera()` e as três constantes. Decisão minha: fazer primeiro esta tarefa, por ser rápida, e manter o limiar prometido de 80%.

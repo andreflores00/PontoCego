@@ -9,8 +9,8 @@ import { LARGURA, ALTURA, FONTE, TEMA } from '../config.js';
 import ScannerDoor from '../objects/ScannerDoor.js';
 import { NOMES_FORMAS } from '../systems/GestureRecognizer.js';
 
-// Semelhança mínima para a porta abrir (0.75 = 75%). Mudar aqui para facilitar/dificultar.
-export const LIMIAR_PADRAO = 0.75;
+// Semelhança mínima para a porta abrir (0.80 = 80%). Mudar aqui para facilitar/dificultar.
+export const LIMIAR_PADRAO = 0.80;
 
 // Tamanho e posição do painel
 const PW = 440, PH = 250;
