@@ -39,7 +39,7 @@ export default class InstructionsScene extends Phaser.Scene {
 
         // Controlos
         this.add.text(cx, 382,
-            'Computador: WASD ou setas para mover · 1, 2, 3 muda a cor · P para pausa\n' +
+            'Computador: WASD ou setas para mover · 1, 2, 3 muda a cor · P pausa · F2 depuração\n' +
             'Telemóvel: joystick à esquerda · botões de cor à direita · desenha com o dedo', {
                 fontFamily: FONTE, fontSize: '17px', color: TEMA.textoSuave, align: 'center', lineSpacing: 6
             }).setOrigin(0.5);

@@ -12,7 +12,7 @@ Abrir a pasta no VS Code e usar o **Live Server** em `index.html` (os módulos E
 
 ## Controlos
 
-- Computador: WASD ou setas para mover; 1, 2, 3 para mudar a cor de camuflagem.
+- Computador: WASD ou setas para mover; 1, 2, 3 para mudar a cor de camuflagem; P para pausa; F2 para o modo de depuração.
 - Telemóvel: joystick virtual à esquerda; botões de cor à direita.
 
 ## Conceitos técnicos
@@ -35,6 +35,10 @@ O nível 1 está num mapa do Tiled (`assets/maps/nivel1.json`), carregado com `l
 A camada de mosaicos não é desenhada com `createLayer`: o chão é pintado num canvas a partir dessas cores, com o ruído leve e as sombras, porque as câmaras do jogo têm de analisar exatamente os píxeis que estão no ecrã (ver o conceito 1).
 
 O nível 2 continua definido em código, em `src/systems/LevelConfig.js`.
+
+## Modo de depuração
+
+A tecla **F2** liga e desliga um painel que mostra os valores que a câmara usa para decidir se vê o drone: a cor de camuflagem atual, a cor média do fundo em Lab, o ΔE a essa média, a percentagem de amostras diferentes (e quantas são), o limiar em uso (com o desvio do fundo) e quantas câmaras estão a ver o drone. Com o modo ligado, a bounding box aparece sempre: vermelha quando o drone está a ser visto e amarela quando está escondido.
 
 ## Notas sobre o comportamento
 

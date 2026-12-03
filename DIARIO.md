@@ -315,3 +315,19 @@
 **Testei:** (a preencher)
 
 **Uso de IA:** ferramenta Claude (Anthropic). Finalidade: encontrar as declarações sem comentário e escrever os que faltavam. Resultado usado: os comentários novos nos ficheiros de `src/`.
+
+## Sessão 7 (continuação) – 3 de dezembro de 2026
+
+**Objetivo:** acrescentar um modo de depuração para mostrar o conceito 1 a funcionar.
+
+**Atividades realizadas:**
+- A tecla F2 liga e desliga um painel com os valores que a câmara usa: a cor de camuflagem atual, a cor média do fundo em Lab, o ΔE a essa média, a percentagem de amostras diferentes (e quantas são ao todo), o limiar em uso com o desvio do fundo, e quantas câmaras estão a ver o drone.
+- Com o modo ligado, a bounding box aparece sempre: vermelha quando o drone está a ser visto e amarela quando está escondido.
+- O `ColorSegmenter.analisar()` passou a devolver também a cor média em Lab e o número de amostras, que antes só eram usados por dentro.
+- Usei a tecla F2 porque o D já serve para andar (WASD). A tecla está indicada no ecrã das instruções e no README.
+
+**Decisão minha:** (a preencher)
+
+**Testei:** (a preencher)
+
+**Uso de IA:** ferramenta Claude (Anthropic). Finalidade: criar o painel de depuração e ligá-lo aos valores do segmentador. Resultado usado: os métodos `criarPainelDepuracao()`, `alternarDepuracao()` e `atualizarPainelDepuracao()` na `GameScene` e os campos novos devolvidos pelo `ColorSegmenter`.

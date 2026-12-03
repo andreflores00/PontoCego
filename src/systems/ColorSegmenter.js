@@ -117,13 +117,17 @@ export default class ColorSegmenter {
      * @param {number} x posição do drone
      * @param {number} y posição do drone
      * @param {number} limiarBase limiar de ΔE da dificuldade escolhida
-     * @returns {{visivel:boolean, fracao:number, deltaE:number, desvio:number, limiar:number}}
+     * @returns {{visivel:boolean, fracao:number, deltaE:number, desvio:number,
+     *            limiar:number, media:object, amostras:number}}
      *          fracao = parte das amostras diferentes do drone (0–1);
-     *          deltaE = distância à cor média (só informativa, para o ecrã)
+     *          deltaE = distância à cor média (só informativa, para o ecrã);
+     *          media = cor média do fundo em Lab (usada no modo de depuração)
      */
     analisar(corDrone, x, y, limiarBase) {
         const amostras = this.amostrarFundo(x, y);
-        if (amostras.length === 0) return { visivel: false, fracao: 0, deltaE: 0, desvio: 0, limiar: limiarBase };
+        if (amostras.length === 0) {
+            return { visivel: false, fracao: 0, deltaE: 0, desvio: 0, limiar: limiarBase, media: null, amostras: 0 };
+        }
 
         const labDrone = rgbParaLab(corDrone.r, corDrone.g, corDrone.b);
         const media = this.mediaEDesvio(amostras);
@@ -139,7 +143,9 @@ export default class ColorSegmenter {
             fracao,
             deltaE: deltaE(labDrone, media),
             desvio: media.desvio,
-            limiar
+            limiar,
+            media,
+            amostras: amostras.length
         };
     }
 }

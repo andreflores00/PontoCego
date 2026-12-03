@@ -3,7 +3,7 @@
 // =====================================================
 import { TILE, HUD_ALTURA, LARGURA, CORES, CAMUFLAGENS, LIMIAR_DIFICULDADE, PONTOS, VIDAS_INICIAIS, FONTE, TEMA, rgbParaHex } from '../config.js';
 import { NIVEIS } from '../systems/LevelConfig.js';
-import ColorSegmenter from '../systems/ColorSegmenter.js';
+import ColorSegmenter, { FRACAO_VISIVEL } from '../systems/ColorSegmenter.js';
 import Player from '../objects/Player.js';
 import SecurityCamera from '../objects/SecurityCamera.js';
 import TouchControls from '../ui/TouchControls.js';
@@ -65,6 +65,7 @@ export default class GameScene extends Phaser.Scene {
         this.invulneravel = TEMPO_INVULNERAVEL;   // ms de proteção (no início e depois de ser apanhado)
         this.terminou = false;
         this.ultimoAlerta = 0;      // instante do último alerta enviado aos drones
+        this.depuracao = false;     // modo de depuração (tecla F2)
     }
 
     /**
@@ -114,6 +115,7 @@ export default class GameScene extends Phaser.Scene {
         }).setDepth(16).setVisible(false);
 
         this.criarControlos();
+        this.criarPainelDepuracao();
 
         // Sons: efeitos e motor do drone (o motor cala-se durante a pausa)
         this.audio = new AudioManager(this);
@@ -394,6 +396,41 @@ export default class GameScene extends Phaser.Scene {
         this.tweens.add({ targets: this.nucleo, angle: 360, duration: 4000, repeat: -1 });
     }
 
+    /**
+     * Cria o painel do modo de depuração (escondido até se carregar em F2).
+     * Mostra os valores que a câmara usa para decidir se vê o drone.
+     */
+    criarPainelDepuracao() {
+        this.painelDepuracao = this.add.text(8, HUD_ALTURA + 8, '', {
+            fontFamily: 'monospace', fontSize: '13px', color: '#ffffff',
+            backgroundColor: '#000000cc', padding: { x: 8, y: 6 }, lineSpacing: 2
+        }).setDepth(160).setVisible(false);
+    }
+
+    /** Liga/desliga o modo de depuração (tecla F2). */
+    alternarDepuracao() {
+        this.depuracao = !this.depuracao;
+        this.painelDepuracao.setVisible(this.depuracao);
+    }
+
+    /**
+     * Atualiza os números do painel de depuração.
+     * @param {object} a resultado de ColorSegmenter.analisar()
+     * @param {number} cameras quantas câmaras estão a ver o drone
+     */
+    atualizarPainelDepuracao(a, cameras) {
+        const m = a.media;
+        this.painelDepuracao.setText([
+            'DEPURAÇÃO (F2)',
+            `cor: ${this.camuflagens[this.player.indiceCamuflagem].nome}`,
+            `fundo Lab: L ${m ? m.L.toFixed(1) : '-'}  a ${m ? m.a.toFixed(1) : '-'}  b ${m ? m.b.toFixed(1) : '-'}`,
+            `ΔE à média: ${a.deltaE.toFixed(1)}`,
+            `amostras diferentes: ${Math.round(a.fracao * 100)}% de ${a.amostras}  (vê acima de ${Math.round(FRACAO_VISIVEL * 100)}%)`,
+            `limiar: ${a.limiar.toFixed(1)}  (desvio do fundo ${a.desvio.toFixed(1)})`,
+            `câmaras a ver: ${cameras}`
+        ].join('\n'));
+    }
+
     /** Teclado (WASD/setas, 1-3), controlos táteis e sobreposições (ficheiros e núcleo). */
     criarControlos() {
         this.cursores = this.input.keyboard.createCursorKeys();
@@ -401,6 +438,8 @@ export default class GameScene extends Phaser.Scene {
         this.teclas.ONE.on('down', () => this.mudarCor(0));
         this.teclas.TWO.on('down', () => this.mudarCor(1));
         this.teclas.THREE.on('down', () => this.mudarCor(2));
+        // F2 liga/desliga o modo de depuração (D já é usado para andar)
+        this.input.keyboard.on('keydown-F2', () => this.alternarDepuracao());
 
         // Controlos táteis só em dispositivos com toque
         // O joystick ignora toques dentro da área de desenho do scanner
@@ -572,6 +611,7 @@ export default class GameScene extends Phaser.Scene {
         }
 
         this.desenharSegmentacao(alguemVe, analise);
+        if (this.depuracao) this.atualizarPainelDepuracao(analise, this.cameras_.concat(this.drones.map((d) => d.camera)).filter((c) => c.aDetetar).length);
         this.atualizarHUD(analise.fracao);
     }
 
@@ -598,11 +638,14 @@ export default class GameScene extends Phaser.Scene {
      */
     desenharSegmentacao(visto, analise) {
         this.caixa.clear();
-        if (!visto) { this.textoDeltaE.setVisible(false); return; }
+        // Em depuração a caixa aparece sempre: vermelha se o drone está a ser
+        // visto, amarela se está escondido
+        if (!visto && !this.depuracao) { this.textoDeltaE.setVisible(false); return; }
         const t = 22;
-        this.caixa.lineStyle(2, 0xff3b3b, 1);
+        this.caixa.lineStyle(2, visto ? 0xff3b3b : TEMA.aviso, 1);
         this.caixa.strokeRect(this.player.x - t, this.player.y - t, t * 2, t * 2);
         this.textoDeltaE.setText(`ΔE ${analise.deltaE.toFixed(1)} · ${Math.round(analise.fracao * 100)}%`)
+            .setColor(visto ? TEMA.perigoCss : TEMA.avisoCss)
             .setPosition(this.player.x - t, this.player.y - t - 18).setVisible(true);
     }
 
