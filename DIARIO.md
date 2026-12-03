@@ -226,3 +226,22 @@
 **Testei:** (a preencher)
 
 **Uso de IA:** ferramenta Claude (Anthropic). Finalidade: corrigir o problema que encontrei num teste automático e voltar a testar. Resultado usado: os métodos `sortearCamera()` e `cameraPodeVerInicio()` e as constantes `TENTATIVAS_SORTEIO` e `TEMPO_INVULNERAVEL`.
+
+## Sessão 6 (continuação) – 3 de dezembro de 2026
+
+**Objetivo:** acabar com as zonas do nível 1 onde nenhuma camuflagem escondia o drone.
+
+**Problemas:**
+- O `ColorSegmenter` fazia a média das cores numa coroa de 16 a 30 px à volta do drone e lia também o chão desenhado por baixo das paredes. Nas fronteiras entre cores, a média ficava numa cor intermédia que não existe no chão. Com limiar 12, na faixa verde/azul do Hall 2 o Azul dava ΔE 48, o Verde 14,7 e a Areia 34,6, e junto à porta 1 o Azul dava 14,3. Havia 16 mosaicos do nível 1 vistos por câmaras onde nenhuma cor escondia o drone (a faixa central do Hall 2, a coluna junto à porta 1 e o troço a seguir à porta).
+
+**Solução:**
+- As amostras que caem dentro de paredes, obstáculos ou portas fechadas são ignoradas (`dentroDeObstaculo()`). O segmentador usa a mesma lista de retângulos da `GameScene`, por isso uma porta aberta deixa logo de contar.
+- Em vez de comparar o drone com a cor média, compara-o com cada amostra. O drone só é visível se mais de 60% das amostras forem diferentes dele acima do limiar (`FRACAO_VISIVEL`). Numa fronteira entre azul e verde, a cor azul esconde o drone pela metade azul.
+- O desvio e o limiar adaptativo da interferência continuam iguais (`DESVIO_NORMAL` e `GANHO_DESVIO`, agora no `ColorSegmenter`). O método `analisar()` passou a devolver também a fração de amostras diferentes, que é o valor mostrado na barra de visibilidade. A marca branca da barra está nos 60%, e a caixa vermelha mostra o ΔE à cor média e a percentagem.
+- A medição com a grelha de mosaicos mostrou mais 30 mosaicos sem cor que esconda no nível 2: o alcatrão na sombra da fachada (não há camuflagem "alcatrão à sombra") e as bordas da sombra das árvores, que estava desencontrada do tronco. A sombra da fachada passou a cobrir só os relvados (a entrada do parque é aberta) e a sombra de cada árvore ficou centrada no tronco.
+
+**Decisão minha:** (a preencher)
+
+**Testei:** (a preencher)
+
+**Uso de IA:** ferramenta Claude (Anthropic). Finalidade: corrigir o segmentador a partir das medições que fiz num teste automático, medir outra vez com uma grelha de mosaicos e ajustar as sombras do nível 2. Resultado usado: os métodos `dentroDeObstaculo()`, `amostrarFundo()`, `mediaEDesvio()` e `analisar()` do `ColorSegmenter`, as alterações na `GameScene`, na `UIScene` e nas sombras do `LevelConfig`.

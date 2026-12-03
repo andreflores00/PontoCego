@@ -25,10 +25,9 @@ const VELOCIDADE_MIN = 0.8;
 const VELOCIDADE_MAX = 1.25;
 
 // Interferência: amplitude do ruído (0–255) somado às leituras da câmara
-// dentro das zonas de interferência, e desvio "normal" do chão (ΔE) a
-// partir do qual o ruído começa a subir o limiar de deteção.
+// dentro das zonas de interferência. O limiar adaptativo (DESVIO_NORMAL,
+// GANHO_DESVIO) e a regra da maioria (FRACAO_VISIVEL) estão no ColorSegmenter.
 const AMPLITUDE_INTERFERENCIA = 45;
-const DESVIO_NORMAL = 8;
 
 // N.º máximo de sorteios por câmara até encontrar um ângulo que não veja o início
 const TENTATIVAS_SORTEIO = 10;
@@ -72,6 +71,8 @@ export default class GameScene extends Phaser.Scene {
         this.criarChao();
         this.criarZonas();
         this.criarParedes();
+        // O segmentador ignora as amostras que caem em paredes, obstáculos e portas
+        this.segmentador.obstaculos = this.retangulosParedes;
         this.criarPortas();
         this.criarFicheiros();
         this.criarNucleo();
@@ -489,11 +490,9 @@ export default class GameScene extends Phaser.Scene {
         else if (this.painel.aberto) this.painel.fechar();
 
         // Conceito 1: quanto o drone se destaca do fundo neste momento?
-        const analise = this.segmentador.analisar(this.player.cor, this.player.x, this.player.y);
-        // Limiar adaptativo: com um fundo muito ruidoso (interferência) a câmara
-        // não consegue separar o drone do fundo, por isso o limiar sobe
-        this.limiarAtual = this.limiar + Math.max(0, analise.desvio - DESVIO_NORMAL);
-        const destaca = analise.deltaE > this.limiarAtual;
+        // (regra da maioria sobre as amostras do fundo, com limiar adaptativo)
+        const analise = this.segmentador.analisar(this.player.cor, this.player.x, this.player.y, this.limiar);
+        const destaca = analise.visivel;
 
         // Os drones-guarda andam e levam a sua câmara com eles
         for (const d of this.drones) d.atualizar(tempo, delta);
@@ -529,8 +528,8 @@ export default class GameScene extends Phaser.Scene {
             if (this.suspeita >= 1 || this.drones.some((d) => d.tocaEm(this.player))) this.serDetetado();
         }
 
-        this.desenharSegmentacao(alguemVe, analise.deltaE);
-        this.atualizarHUD(analise.deltaE);
+        this.desenharSegmentacao(alguemVe, analise);
+        this.atualizarHUD(analise.fracao);
     }
 
     /** Lê o teclado ou o joystick e move o drone. */
@@ -548,21 +547,29 @@ export default class GameScene extends Phaser.Scene {
         this.audio.atualizarMotor(Math.min(1, Math.hypot(dx, dy)));
     }
 
-    // Mostra a bounding box que a câmara "vê" quando segmenta o drone
-    desenharSegmentacao(visto, dE) {
+    /**
+     * Mostra a bounding box que a câmara "vê" quando segmenta o drone,
+     * com o ΔE à cor média e a percentagem de amostras diferentes.
+     * @param {boolean} visto true se alguma câmara está a ver o drone
+     * @param {object} analise resultado de ColorSegmenter.analisar()
+     */
+    desenharSegmentacao(visto, analise) {
         this.caixa.clear();
         if (!visto) { this.textoDeltaE.setVisible(false); return; }
         const t = 22;
         this.caixa.lineStyle(2, 0xff3b3b, 1);
         this.caixa.strokeRect(this.player.x - t, this.player.y - t, t * 2, t * 2);
-        this.textoDeltaE.setText(`ΔE ${dE.toFixed(1)}`)
+        this.textoDeltaE.setText(`ΔE ${analise.deltaE.toFixed(1)} · ${Math.round(analise.fracao * 100)}%`)
             .setPosition(this.player.x - t, this.player.y - t - 18).setVisible(true);
     }
 
-    /** Envia os valores do HUD para a UIScene (através do registry). */
-    atualizarHUD(dE) {
-        // Visibilidade 0–100%: ΔE igual ao limiar atual = 50%
-        const visibilidade = Phaser.Math.Clamp(dE / ((this.limiarAtual ?? this.limiar) * 2), 0, 1);
+    /**
+     * Envia os valores do HUD para a UIScene (através do registry).
+     * @param {number} fracao parte das amostras do fundo diferentes do drone (0–1);
+     *        é a "visibilidade" mostrada na barra (o drone é visto acima de FRACAO_VISIVEL)
+     */
+    atualizarHUD(fracao) {
+        const visibilidade = Phaser.Math.Clamp(fracao, 0, 1);
         this.registry.set('hud', {
             pontos: this.pontos,
             vidas: this.vidas,

@@ -99,11 +99,14 @@ export const NIVEIS = [
             { x: 0, y: 0, w: 8, h: 15, cor: 'relva' },       // relvado da esquerda
             { x: 22, y: 0, w: 8, h: 15, cor: 'relva' }       // relvado da direita
         ],
-        // Sombras fixas: fachada do pavilhão (em cima) e duas árvores
+        // Sombras fixas: fachadas dos pavilhões (em cima, só sobre os relvados,
+        // porque a entrada do parque é aberta) e duas árvores, com a sombra
+        // centrada no tronco
         sombras: [
-            { x: 1, y: 1, w: 28, h: 2 },
-            { x: 3, y: 7, w: 3, h: 3 },
-            { x: 24, y: 6, w: 3, h: 3 }
+            { x: 1, y: 1, w: 7, h: 2 },
+            { x: 23, y: 1, w: 6, h: 2 },
+            { x: 3, y: 6, w: 3, h: 3 },
+            { x: 24, y: 5, w: 3, h: 3 }
         ],
         // Linhas dos lugares de estacionamento (coordenadas em mosaicos)
         linhas: [

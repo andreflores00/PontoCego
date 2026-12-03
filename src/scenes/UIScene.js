@@ -5,6 +5,7 @@
 // e vidas. Os valores vêm da GameScene através do registry ('hud').
 import { LARGURA, HUD_ALTURA, VIDAS_INICIAIS, FONTE, TEMA } from '../config.js';
 import BotaoEcraInteiro from '../ui/BotaoEcraInteiro.js';
+import { FRACAO_VISIVEL } from '../systems/ColorSegmenter.js';
 
 // Posição e tamanho da barra de visibilidade
 const BARRA_X = 470, BARRA_W = 170;
@@ -43,7 +44,9 @@ export default class UIScene extends Phaser.Scene {
         this.tVis = this.add.text(BARRA_X + BARRA_W, 6, '', { ...suave, color: TEMA.texto }).setOrigin(1, 0);
         g.fillStyle(TEMA.painel, 1).fillRoundedRect(BARRA_X, 24, BARRA_W, 10, 5);
         this.barraVis = this.add.graphics();
-        g.lineStyle(2, 0xffffff, 0.8).lineBetween(BARRA_X + BARRA_W / 2, 21, BARRA_X + BARRA_W / 2, 37); // limiar (50%)
+        // Marca do limiar: acima dela (mais de 60% das amostras diferentes) o drone é visto
+        const xLimiar = BARRA_X + BARRA_W * FRACAO_VISIVEL;
+        g.lineStyle(2, 0xffffff, 0.8).lineBetween(xLimiar, 21, xLimiar, 37);
 
         this.add.text(BARRA_X, 39, 'ALARME', { ...suave, fontSize: '11px' });
         g.fillStyle(TEMA.painel, 1).fillRoundedRect(BARRA_X + 50, 42, BARRA_W - 50, 6, 3);
@@ -105,7 +108,7 @@ export default class UIScene extends Phaser.Scene {
 
         // Barra de visibilidade: turquesa se abaixo do limiar, vermelha se acima
         this.barraVis.clear();
-        this.barraVis.fillStyle(h.visibilidade > 0.5 ? TEMA.perigo : TEMA.destaque, 1);
+        this.barraVis.fillStyle(h.visibilidade > FRACAO_VISIVEL ? TEMA.perigo : TEMA.destaque, 1);
         this.barraVis.fillRoundedRect(BARRA_X, 24, Math.max(10, BARRA_W * h.visibilidade), 10, 5);
         this.tVis.setText(Math.round(h.visibilidade * 100) + '%');
 
