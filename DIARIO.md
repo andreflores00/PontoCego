@@ -190,3 +190,22 @@
 **Testes:** medi no browser o ΔE e o desvio em quatro sítios (relva, alcatrão, zona de interferência e junto a uma linha do parque) e confirmei que só a zona de interferência sobe muito o limiar.
 
 **Uso de IA:** ferramenta Claude (Anthropic). Finalidade: propor e gerar o código das zonas e do limiar adaptativo, e testá-lo. Resultado usado: as alterações no `ColorSegmenter` e na `GameScene` e as duas zonas no nível 2. Decisão minha: fazer uma versão simples com zonas fixas no exterior, em vez de um gerador controlado pelo jogador.
+
+## Sessão 5 (continuação) – 3 de dezembro de 2026
+
+**Objetivo:** controlo de volume, som do motor do drone e um gestor de áudio simples.
+
+**Atividades realizadas:**
+- Criei a classe `AudioManager` (`src/systems/AudioManager.js`). Aplica as opções de som ao jogo todo (ligado/desligado e volume), toca os efeitos sonoros da `GameScene` e controla o som do motor do drone.
+- Nas Opções há agora uma barra de volume dos efeitos, que se arrasta ou se clica, em passos de 5%. O valor fica guardado no localStorage com as outras opções e é aplicado logo no arranque (`BootScene`).
+- No lugar do "som de passos" do relatório inicial, o drone tem um zumbido de motor em ciclo, que fica mais alto quanto mais depressa ele anda e se cala na pausa e no fim do nível. Como o jogador é um drone, um motor faz mais sentido do que passos.
+- Juntei ao repositório o script `ferramentas/gerar_sons.py`, que sintetiza todos os efeitos sonoros a partir de ondas. Voltei a gerar os ficheiros com ele, para os sons do repositório serem exatamente os que o script produz.
+- Acrescentei ao `index.html` um ícone vazio, para o browser deixar de dar o erro 404 do favicon.
+
+**Decisões:**
+- Não mudei a estrutura das outras classes. A pontuação continua na `GameScene` (`this.pontos`, os métodos `apanharFicheiro`, `serDetetado` e `chegarAoNucleo`, e as constantes `PONTOS` em `config.js`). Os níveis estão definidos em `LevelConfig.js`.
+- O volume do motor está na constante `VOLUME_MOTOR` em `AudioManager.js`.
+
+**Testes:** no browser, mudei o volume para 30% e confirmei que ficou guardado e aplicado. O motor sobe quando o drone anda e fica a 0 na pausa.
+
+**Uso de IA:** ferramenta Claude (Anthropic). Finalidade: gerar o `AudioManager`, a barra de volume, o som do motor e o script dos sons. Resultado usado: estes ficheiros e as alterações na `GameScene`, na `BootScene` e nas Opções. Decisão minha: extrair só um `AudioManager` pequeno, sem refatorar as outras classes, e não criar o `LevelManager` e o `ScoreManager` que estavam no relatório inicial.

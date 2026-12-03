@@ -33,17 +33,18 @@ Quando uma câmara vê o jogador, os drones vão ao sítio pelo caminho mais cur
 ```
 index.html
 lib/phaser.min.js          Phaser 4.2.1
-assets/sfx/                efeitos sonoros (gerados por código)
+assets/sfx/                efeitos sonoros (gerados por ferramentas/gerar_sons.py)
+ferramentas/gerar_sons.py  script Python que sintetiza os sons
 src/main.js                configuração do Phaser
 src/config.js              constantes (cores, limiares, pontuação)
 src/scenes/                Boot, Preload, Menu, Instruções, Opções, Jogo, HUD, Pausa, Game Over
 src/objects/               Player (drone), SecurityCamera, PatrolDrone, ScannerDoor, Nuvem
-src/systems/               ColorUtils, ColorSegmenter, GestureRecognizer, Pathfinding, LevelConfig
+src/systems/               ColorUtils, ColorSegmenter, GestureRecognizer, Pathfinding, LevelConfig, AudioManager
 src/ui/                    Botao, BotaoEcraInteiro, FundoMenu, TouchControls, ScannerPanel
 ```
 
 ## Créditos
 
 - Phaser 4 — https://phaser.io (licença MIT).
-- Gráficos e sons provisórios gerados por código.
+- Gráficos desenhados por código (canvas) e sons sintetizados por `ferramentas/gerar_sons.py`; ambos originais.
 - Desenvolvido com apoio de IA (Claude, Anthropic): ver o diário de desenvolvimento.

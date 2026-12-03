@@ -12,6 +12,7 @@ import ScannerPanel from '../ui/ScannerPanel.js';
 import GestureRecognizer from '../systems/GestureRecognizer.js';
 import Nuvem, { FATOR_SOMBRA } from '../objects/Nuvem.js';
 import PatrolDrone from '../objects/PatrolDrone.js';
+import AudioManager from '../systems/AudioManager.js';
 
 // Intervalo mínimo (ms) entre dois alertas aos drones-guarda (o A* não corre em todos os frames)
 const INTERVALO_ALERTA = 600;
@@ -92,6 +93,11 @@ export default class GameScene extends Phaser.Scene {
 
         this.criarControlos();
 
+        // Sons: efeitos e motor do drone (o motor cala-se durante a pausa)
+        this.audio = new AudioManager(this);
+        this.audio.iniciarMotor();
+        this.events.on('pause', () => this.audio.atualizarMotor(0));
+
         // Painel do scanner das portas (conceito 2)
         this.reconhecedor = new GestureRecognizer();
         this.painel = new ScannerPanel(this, this.reconhecedor, (porta, sucesso) => this.tentativaPorta(porta, sucesso));
@@ -105,7 +111,11 @@ export default class GameScene extends Phaser.Scene {
         this.mostrarIntroNivel();
 
         // Ao sair desta cena fecha também o HUD e a pausa
-        this.events.once('shutdown', () => { this.scene.stop('UIScene'); this.scene.stop('PauseScene'); });
+        this.events.once('shutdown', () => {
+            this.audio.pararMotor();
+            this.scene.stop('UIScene');
+            this.scene.stop('PauseScene');
+        });
     }
 
     // ---------- Construção do nível ----------
@@ -326,7 +336,7 @@ export default class GameScene extends Phaser.Scene {
     /** Muda a cor da camuflagem (tecla ou botão tátil). */
     mudarCor(i) {
         if (this.player.setCamuflagem(i)) {
-            this.sound.play('switch');
+            this.audio.tocar('switch');
             if (this.toque) this.toque.marcarAtivo(i);
             // Pequeno "pulso" visual no drone
             this.tweens.add({ targets: this.player, scale: 1.25, duration: 90, yoyo: true });
@@ -368,12 +378,12 @@ export default class GameScene extends Phaser.Scene {
         f.destroy();
         this.ficheirosApanhados++;
         this.pontos += PONTOS.ficheiro;
-        this.sound.play('collect');
+        this.audio.tocar('collect');
     }
 
     // Drone detetado: perde uma vida e volta ao início do nível
     serDetetado() {
-        this.sound.play('alarm');
+        this.audio.tocar('alarm');
         this.cameras.main.shake(250, 0.01);
         this.cameras.main.flash(200, 255, 40, 40);
         this.vidas--;
@@ -393,9 +403,9 @@ export default class GameScene extends Phaser.Scene {
     tentativaPorta(porta, sucesso) {
         if (sucesso) {
             porta.abrir();
-            this.sound.play('porta');
+            this.audio.tocar('porta');
         } else {
-            this.sound.play('erro');
+            this.audio.tocar('erro');
         }
     }
 
@@ -403,7 +413,8 @@ export default class GameScene extends Phaser.Scene {
     chegarAoNucleo() {
         if (this.terminou) return;
         this.terminou = true;
-        this.sound.play('win');
+        this.audio.atualizarMotor(0);
+        this.audio.tocar('win');
 
         // Bónus de tempo e bónus por nível sem deteções
         const segundos = (this.time.now - this.tempoInicio) / 1000;
@@ -495,6 +506,8 @@ export default class GameScene extends Phaser.Scene {
             dx = this.toque.vetor.x; dy = this.toque.vetor.y;
         }
         this.player.mover(dx, dy);
+        // O motor fica mais alto quanto mais depressa o drone anda
+        this.audio.atualizarMotor(Math.min(1, Math.hypot(dx, dy)));
     }
 
     // Mostra a bounding box que a câmara "vê" quando segmenta o drone
